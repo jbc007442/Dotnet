@@ -1,0 +1,67 @@
+@model MyMvcApp.Models.User
+
+@{
+    ViewData["Title"] = "Edit User";
+}
+
+<h2>Edit User</h2>
+
+<form id="editUserForm" asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group">
+        <label for="FullName">Full Name</label>
+        <input asp-for="FullName" class="form-control" required />
+    </div>
+
+    <div class="form-group">
+        <label for="Email">Email</label>
+        <input asp-for="Email" class="form-control" type="email" required />
+    </div>
+
+    <button type="submit" class="btn btn-warning mt-3">Save Changes</button>
+    <a asp-action="Index" class="btn btn-secondary mt-3">Cancel</a>
+</form>
+
+@section Scripts {
+    <script>
+        document.getElementById("editUserForm").addEventListener("submit", async function (event) {
+            event.preventDefault();  // Prevent default form submission
+
+            const formData = new FormData(this);
+            const formObject = Object.fromEntries(formData.entries());
+            
+            try {
+                const response = await fetch(this.action, {
+                    method: "POST",
+                    body: JSON.stringify(formObject),
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                });
+
+                if (!response.ok) throw new Error("Failed to update user.");
+
+                Toastify({
+                    text: "User updated successfully!",
+                    duration: 3000,
+                    gravity: "top",
+                    position: "right",
+                    backgroundColor: "#28a745",
+                    stopOnFocus: true,
+                }).showToast();
+
+                setTimeout(() => window.location.href = "/Users/Index", 2000); // Redirect after success
+            } catch (error) {
+                Toastify({
+                    text: "Error updating user. Try again!",
+                    duration: 3000,
+                    gravity: "top",
+                    position: "right",
+                    backgroundColor: "#dc3545",
+                    stopOnFocus: true,
+                }).showToast();
+            }
+        });
+    </script>
+}
